@@ -15,6 +15,11 @@
         @convert="handleConvert"
       />
 
+      <div v-if="isConverting && !taskId" class="status-box" style="margin-top: 24px;">
+        <div class="upload-spinner"></div>
+        <p class="upload-text">正在上传文件...</p>
+      </div>
+
       <ConvertResult
         v-if="taskId"
         :task-id="taskId"
@@ -27,7 +32,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import FormatSelector from './components/FormatSelector.vue'
 import FileUploader from './components/FileUploader.vue'
 import ConvertResult from './components/ConvertResult.vue'
@@ -40,6 +45,10 @@ const taskError = ref(null)
 const isConverting = ref(false)
 
 let pollTimer = null
+
+onBeforeUnmount(() => {
+  if (pollTimer) clearInterval(pollTimer)
+})
 
 async function handleConvert(file) {
   isConverting.value = true
@@ -59,7 +68,19 @@ async function handleConvert(file) {
 }
 
 function startPolling(id) {
+  let attempts = 0
+  const maxAttempts = 150  // 150 * 2s = 5 分钟
+
   pollTimer = setInterval(async () => {
+    attempts++
+    if (attempts > maxAttempts) {
+      clearInterval(pollTimer)
+      taskError.value = '转换超时，请重试'
+      taskStatus.value = 'failed'
+      isConverting.value = false
+      return
+    }
+
     try {
       const result = await getStatus(id)
       taskStatus.value = result.status
@@ -129,5 +150,27 @@ main {
   header h1 {
     font-size: 22px;
   }
+}
+.status-box {
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  background: #f0f4f8;
+}
+.upload-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e0e0e0;
+  border-top-color: #4a90d9;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.upload-text {
+  font-size: 14px;
+  color: #555;
 }
 </style>

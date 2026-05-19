@@ -52,8 +52,10 @@ def convert_pdf_to_word(input_path: str, output_dir: str) -> str:
     output_path = os.path.join(output_dir, output_name)
 
     cv = Converter(input_path)
-    cv.convert(output_path)
-    cv.close()
+    try:
+        cv.convert(output_path)
+    finally:
+        cv.close()
 
     if not os.path.exists(output_path):
         raise ConversionError("PDF 转 Word 失败")

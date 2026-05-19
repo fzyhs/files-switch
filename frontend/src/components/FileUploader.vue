@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const props = defineProps({
   conversionType: { type: String, required: true },
@@ -48,6 +48,14 @@ defineEmits(['convert'])
 const fileInput = ref(null)
 const selectedFile = ref(null)
 const isDragging = ref(false)
+
+const MAX_SIZE = 20 * 1024 * 1024  // 20MB
+
+// 当 conversionType 变化时清空已选文件
+watch(() => props.conversionType, () => {
+  selectedFile.value = null
+  if (fileInput.value) fileInput.value.value = ''
+})
 
 const acceptExt = computed(() => {
   const map = {
@@ -62,15 +70,28 @@ function triggerFileInput() {
   fileInput.value.click()
 }
 
+function validateFile(file) {
+  const expectedExt = acceptExt.value
+  if (!file.name.toLowerCase().endsWith(expectedExt)) {
+    alert(`请选择 ${expectedExt} 格式的文件`)
+    return false
+  }
+  if (file.size > MAX_SIZE) {
+    alert('文件大小超过 20MB 限制')
+    return false
+  }
+  return true
+}
+
 function handleFileSelect(e) {
   const file = e.target.files[0]
-  if (file) selectedFile.value = file
+  if (file && validateFile(file)) selectedFile.value = file
 }
 
 function handleDrop(e) {
   isDragging.value = false
   const file = e.dataTransfer.files[0]
-  if (file) selectedFile.value = file
+  if (file && validateFile(file)) selectedFile.value = file
 }
 
 function formatSize(bytes) {
