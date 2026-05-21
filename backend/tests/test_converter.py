@@ -6,6 +6,10 @@ def test_validate_word_to_pdf_accepts_docx():
     assert validate_file("test.docx", "word-to-pdf") == ".pdf"
 
 
+def test_validate_word_to_pdf_accepts_doc():
+    assert validate_file("test.doc", "word-to-pdf") == ".pdf"
+
+
 def test_validate_word_to_pdf_rejects_pdf():
     with pytest.raises(ConversionError, match="文件格式不匹配"):
         validate_file("test.pdf", "word-to-pdf")
@@ -24,9 +28,13 @@ def test_validate_excel_to_pdf_accepts_xlsx():
     assert validate_file("report.xlsx", "excel-to-pdf") == ".pdf"
 
 
-def test_validate_excel_to_pdf_rejects_xls():
+def test_validate_excel_to_pdf_accepts_xls():
+    assert validate_file("report.xls", "excel-to-pdf") == ".pdf"
+
+
+def test_validate_excel_to_pdf_rejects_txt():
     with pytest.raises(ConversionError, match="文件格式不匹配"):
-        validate_file("report.xls", "excel-to-pdf")
+        validate_file("report.txt", "excel-to-pdf")
 
 
 def test_validate_rejects_unknown_conversion():

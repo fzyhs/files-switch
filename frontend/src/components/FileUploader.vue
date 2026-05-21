@@ -10,14 +10,14 @@
       <input
         ref="fileInput"
         type="file"
-        :accept="acceptExt"
+        :accept="acceptStr"
         class="file-input"
         @change="handleFileSelect"
       />
       <template v-if="!selectedFile">
         <div class="drop-icon">+</div>
         <div class="drop-text">拖拽文件到此处，或点击选择文件</div>
-        <div class="drop-hint">支持 {{ acceptExt }} 格式，最大 20MB</div>
+        <div class="drop-hint">支持 {{ acceptExt.join('/') }} 格式，最大 20MB</div>
       </template>
       <template v-else>
         <div class="selected-name">{{ selectedFile.name }}</div>
@@ -59,21 +59,24 @@ watch(() => props.conversionType, () => {
 
 const acceptExt = computed(() => {
   const map = {
-    'word-to-pdf': '.docx',
-    'pdf-to-word': '.pdf',
-    'excel-to-pdf': '.xlsx',
+    'word-to-pdf': ['.docx', '.doc'],
+    'pdf-to-word': ['.pdf'],
+    'excel-to-pdf': ['.xlsx', '.xls'],
   }
-  return map[props.conversionType] || ''
+  return map[props.conversionType] || []
 })
+
+const acceptStr = computed(() => acceptExt.value.join(','))
 
 function triggerFileInput() {
   fileInput.value.click()
 }
 
 function validateFile(file) {
-  const expectedExt = acceptExt.value
-  if (!file.name.toLowerCase().endsWith(expectedExt)) {
-    alert(`请选择 ${expectedExt} 格式的文件`)
+  const exts = acceptExt.value
+  const name = file.name.toLowerCase()
+  if (!exts.some(ext => name.endsWith(ext))) {
+    alert(`请选择 ${exts.join('/')} 格式的文件`)
     return false
   }
   if (file.size > MAX_SIZE) {

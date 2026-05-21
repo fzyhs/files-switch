@@ -17,9 +17,12 @@ def validate_file(filename: str, conversion_type: str) -> str:
 
     config = ALLOWED_CONVERSIONS[conversion_type]
     ext = os.path.splitext(filename)[1].lower()
-    if ext != config["input_ext"]:
+    allowed = config["input_ext"]
+    if isinstance(allowed, str):
+        allowed = [allowed]
+    if ext not in allowed:
         raise ConversionError(
-            f"文件格式不匹配，需要 {config['input_ext']} 格式的文件"
+            f"文件格式不匹配，需要 {'/'.join(allowed)} 格式的文件"
         )
     return config["output_ext"]
 

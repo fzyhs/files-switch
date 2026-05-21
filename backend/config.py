@@ -5,9 +5,9 @@ UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
 CLEANUP_INTERVAL = 3600  # 1 小时
 
 ALLOWED_CONVERSIONS = {
-    "word-to-pdf": {"input_ext": ".docx", "output_ext": ".pdf"},
-    "pdf-to-word": {"input_ext": ".pdf", "output_ext": ".docx"},
-    "excel-to-pdf": {"input_ext": ".xlsx", "output_ext": ".pdf"},
+    "word-to-pdf": {"input_ext": [".docx", ".doc"], "output_ext": ".pdf"},
+    "pdf-to-word": {"input_ext": [".pdf"], "output_ext": ".docx"},
+    "excel-to-pdf": {"input_ext": [".xlsx", ".xls"], "output_ext": ".pdf"},
 }
 
 if os.name == "nt":
