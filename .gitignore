@@ -2,6 +2,10 @@ node_modules/
 dist/
 __pycache__/
 *.pyc
-uploads/
 *.egg-info/
 .env
+.claude/
+
+# 上传文件（保留目录结构）
+backend/uploads/*
+!backend/uploads/.gitkeep
